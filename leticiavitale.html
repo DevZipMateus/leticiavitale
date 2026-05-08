@@ -1,0 +1,631 @@
+<div id="proposta-vitale">
+<style>
+  /* =====================================================================
+     PROPOSTA COMERCIAL — VITALE ASSESSORIA AMBIENTAL
+     Motor: wkhtmltopdf 0.12.6
+     Layout: Opção A — fundo.jpg fixo (logo + decoração + rodapé embutidos)
+     xCampo1 → Condições Gerais (Equipamento, Frequência, Matriz, etc.)
+     xCampo2 → Objeto da Prestação de Serviço
+     xCampo3 → Forma de Pagamento
+  ===================================================================== */
+
+  #pdf {
+	display: none !important;
+  }
+  #proposta-vitale * {
+    box-sizing: border-box;
+  }
+
+  #proposta-vitale {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11pt;
+    color: #222;
+    line-height: 1.5;
+  }
+
+  /* -------------------------------------------------------------------
+     FUNDO FIXO — repete automaticamente em cada página impressa
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  #proposta-vitale .pv-bg img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* -------------------------------------------------------------------
+     CONTAINER GERAL
+     padding-top: libera espaço da logo
+     padding-bottom: libera espaço do rodapé embutido na imagem
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-wrap {
+    width: 900px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  /* Cada página: padding respeita logo (topo) e rodapé (fundo) da imagem */
+  #proposta-vitale .pv-pagina {
+    padding-top: 135px;
+    padding-bottom: 55px;
+    padding-left: 40px;
+    padding-right: 40px;
+    position: relative;
+  }
+
+  /* -------------------------------------------------------------------
+     TÍTULO PRINCIPAL
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-titulo {
+    text-align: center;
+    font-weight: bold;
+    font-size: 12pt;
+    margin-bottom: 14px;
+  }
+
+  /* -------------------------------------------------------------------
+     BOX DE DADOS (cliente e anexo)
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-box {
+    border: 1.5px solid #555;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    font-size: 10.5pt;
+  }
+  #proposta-vitale .pv-box .pv-row {
+    margin-bottom: 2px;
+  }
+  #proposta-vitale .pv-box b {
+    font-weight: bold;
+  }
+
+  /* -------------------------------------------------------------------
+     TÍTULOS DE SEÇÃO
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-secao-titulo {
+    font-weight: bold;
+    font-size: 11pt;
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+
+  /* -------------------------------------------------------------------
+     PARÁGRAFOS RECUADOS (seção 1)
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-p {
+    text-align: justify;
+    font-size: 10.5pt;
+    margin-bottom: 6px;
+    margin-left: 16px;
+    margin-right: 4px;
+  }
+
+  /* -------------------------------------------------------------------
+     BOX CONDIÇÕES GERAIS — xCampo1
+     white-space: pre-wrap preserva quebras de linha do texto digitado
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-condicoes {
+    border: 1.5px solid #555;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 10.5pt;
+    word-break: break-word;
+  }
+  #proposta-vitale .pv-condicoes p,
+  #proposta-vitale .pv-p p,
+  #proposta-vitale .pv-pgto p {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* -------------------------------------------------------------------
+     TABELA DE ITENS — carrinho gerado pelo sistema
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-carrinho table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    table-layout: fixed;
+  }
+  #proposta-vitale .pv-carrinho table thead th {
+    border: 1px solid #555;
+    padding: 5px 7px;
+    font-weight: bold;
+    text-align: left;
+    background-color: #e4e4e4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Larguras das colunas */
+  #proposta-vitale .pv-carrinho table thead th:nth-child(1) { width: 6%;  text-align: center; }
+  #proposta-vitale .pv-carrinho table thead th:nth-child(2) { width: 28%; }
+  #proposta-vitale .pv-carrinho table thead th:nth-child(3) { width: 14%; text-align: center; }
+  #proposta-vitale .pv-carrinho table thead th:nth-child(4) { width: 32%; }
+  #proposta-vitale .pv-carrinho table thead th:nth-child(5) { width: 20%; }
+  #proposta-vitale .pv-carrinho table tbody tr td {
+    border: 1px solid #aaa;
+    padding: 5px 7px;
+    vertical-align: top;
+  }
+  #proposta-vitale .pv-carrinho table tbody tr td:nth-child(1) { text-align: center; }
+  #proposta-vitale .pv-carrinho table tbody tr td:nth-child(3) { text-align: center; }
+  /* Esconde tfoot automático do sistema para não duplicar totais */
+  #proposta-vitale .pv-carrinho table tfoot { display: none; }
+
+  /* -------------------------------------------------------------------
+     LINHA VALOR TOTAL (abaixo do carrinho, visualmente como tfoot)
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-total {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin-bottom: 10px;
+  }
+  #proposta-vitale .pv-total td {
+    border: 1px solid #555;
+    padding: 5px 7px;
+    font-weight: bold;
+  }
+  #proposta-vitale .pv-total .pv-total-label {
+    text-align: right;
+    width: 80%;
+    background-color: #e4e4e4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #proposta-vitale .pv-total .pv-total-valor {
+    width: 20%;
+    text-align: right;
+  }
+
+  /* -------------------------------------------------------------------
+     NOTAS RODAPÉ DA TABELA
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-nota-tab {
+    font-size: 9.5pt;
+    margin-bottom: 3px;
+  }
+
+  /* -------------------------------------------------------------------
+     FORMA DE PAGAMENTO — xCampo3
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-pgto {
+    font-size: 10.5pt;
+    margin-left: 16px;
+    margin-top: 4px;
+  }
+
+  /* -------------------------------------------------------------------
+     RODAPÉ DE PÁGINA — referência + numeração
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-ref {
+    position: absolute;
+    bottom: 18px;
+    left: 40px;
+    right: 40px;
+    font-size: 9pt;
+    color: #444;
+    overflow: hidden;
+  }
+  #proposta-vitale .pv-ref .pv-fge {
+    float: left;
+  }
+  #proposta-vitale .pv-ref .pv-num-pag {
+    float: right;
+    font-weight: bold;
+  }
+
+  /* -------------------------------------------------------------------
+     QUEBRA DE PÁGINA
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-quebra {
+    page-break-before: always;
+  }
+
+  /* -------------------------------------------------------------------
+     SEÇÕES 4.x — OBSERVAÇÕES
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-obs-titulo {
+    font-weight: bold;
+    font-size: 11pt;
+    margin-bottom: 8px;
+    margin-top: 6px;
+  }
+  #proposta-vitale .pv-obs-sub {
+    font-weight: bold;
+    font-size: 10.5pt;
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  #proposta-vitale .pv-obs-p {
+    text-align: justify;
+    font-size: 10.5pt;
+    margin-bottom: 6px;
+  }
+  #proposta-vitale .pv-lista {
+    margin-left: 22px;
+    margin-bottom: 8px;
+    padding-left: 0;
+  }
+  #proposta-vitale .pv-lista li {
+    font-size: 10.5pt;
+    margin-bottom: 5px;
+    text-align: justify;
+  }
+
+  /* -------------------------------------------------------------------
+     DATA E ASSINATURA (pág. 3)
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-data {
+    text-align: right;
+    font-size: 10.5pt;
+    margin-top: 24px;
+    margin-bottom: 50px;
+  }
+  #proposta-vitale .pv-assinatura {
+    width: 280px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 10.5pt;
+  }
+  #proposta-vitale .pv-assinatura-linha {
+    border-top: 1px solid #333;
+    margin-bottom: 6px;
+  }
+
+  /* -------------------------------------------------------------------
+     ANEXO — PÁGINA 4
+  ------------------------------------------------------------------- */
+  #proposta-vitale .pv-anexo-titulo {
+    border: 1.5px solid #555;
+    padding: 8px 12px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 11pt;
+    margin-bottom: 12px;
+  }
+  #proposta-vitale .pv-aceite {
+    text-align: center;
+    font-size: 10.5pt;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    line-height: 1.7;
+  }
+  #proposta-vitale .pv-form {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5pt;
+    margin-bottom: 12px;
+  }
+  #proposta-vitale .pv-form td {
+    border: 1.5px solid #555;
+    padding: 6px 10px;
+    font-weight: bold;
+  }
+  #proposta-vitale .pv-form td.pv-vazio {
+    height: 36px;
+  }
+  #proposta-vitale .pv-form td.pv-alto {
+    height: 48px;
+    vertical-align: top;
+  }
+  #proposta-vitale .pv-nota-boleto {
+    font-size: 9.5pt;
+    margin-bottom: 14px;
+  }
+  #proposta-vitale .pv-envio {
+    text-align: center;
+    font-size: 10.5pt;
+    margin-top: 14px;
+  }
+  #proposta-vitale .pv-envio a {
+    font-weight: bold;
+    text-decoration: underline;
+    color: #222;
+  }
+
+  /* -------------------------------------------------------------------
+     MEDIA SCREEN — background em forma de folhas A4 repetidas na web
+     (A4: 900px largura × 1273px altura — ratio 210:297)
+     Fixed div não funciona para multi-página na web; usa background-image
+     no wrapper com repeat-y no tamanho de uma página A4.
+  ------------------------------------------------------------------- */
+  @media screen {
+    #proposta-vitale .pv-bg {
+      display: none;
+    }
+    /* Fundo cinza entre as folhas */
+    body {
+      background-color: #b0b0b0;
+    }
+    #proposta-vitale {
+      background-color: #b0b0b0;
+    }
+    /* Cada "página" é um bloco com a imagem de fundo */
+    #proposta-vitale .pv-pagina {
+      background-image: url('https://v4.egestor.com.br/files/?key=53761.800.1cfe.279b.a62');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      width: 900px;
+      margin: 0 auto;
+      min-height: 1273px;
+      position: relative;
+    }
+    /* Gap entre folhas */
+    #proposta-vitale .pv-quebra {
+      display: block;
+      height: 28px;
+      background-color: #b0b0b0;
+      page-break-before: always;
+    }
+  }
+
+  /* -------------------------------------------------------------------
+     MEDIA PRINT — garante cores e fundos no PDF
+  ------------------------------------------------------------------- */
+  @media print {
+    #proposta-vitale .pv-pagina {
+      min-height: 100vh;
+    }
+    #proposta-vitale .pv-carrinho table thead th,
+    #proposta-vitale .pv-total .pv-total-label {
+      background-color: #e4e4e4 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+
+<!-- Fundo fixo: logo + shapes decorativos + rodapé embutidos na imagem -->
+<div class="pv-bg">
+  <img src="https://v4.egestor.com.br/files/?key=53761.800.1cfe.279b.a62" alt="">
+</div>
+
+<div class="pv-wrap">
+
+  <!-- ==================================================================
+       PÁGINA 1
+  ================================================================== -->
+  <div class="pv-pagina">
+
+  <div class="pv-titulo">Proposta Comercial &#8211; n&#186; [%codigo%] &#8211; Rev. 0</div>
+
+  <!-- Dados do cliente -->
+  <div class="pv-box">
+    <div class="pv-row"><b>Empresa:</b> [%contatoNome%]</div>
+    <div class="pv-row"><b>CNPJ:</b> [%contatoCPFCNPJ%]</div>
+    <div class="pv-row"><b>Endereço:</b> [%contatoEndereco%]</div>
+    <div class="pv-row"><b>Responsável para Contato:</b> [%contatoResponsavel%]</div>
+    <div class="pv-row"><b>Telefone:</b> [%primeiroFone%]</div>
+    <div class="pv-row"><b>E-mail:</b> [%primeiroEmail%]</div>
+  </div>
+
+  <!-- Seção 1 -->
+  <div class="pv-secao-titulo">1.&nbsp;&nbsp;&nbsp;Objeto da Presta&#231;&#227;o de Servi&#231;o:</div>
+  <div class="pv-p">
+    A Vitale Assessoria Ambiental atua h&#225; mais de sete anos no mercado, sendo especializada em
+    assessoria e consultoria ambiental e qu&#237;mica, atendendo &#224;s tr&#234;s matrizes de an&#225;lises:
+    solo, &#225;gua e ar, e possuindo Certificado de Cadastramento de Laborat&#243;rio junto ao &#243;rg&#227;o
+    ambiental Estadual do Paran&#225; (CLL n&#186; 158A).
+  </div>
+  <div class="pv-p">
+    O presente instrumento tem por objeto [%xCampo2Content%]
+  </div>
+
+  <!-- Seção 2 -->
+  <div class="pv-secao-titulo">2.&nbsp;&nbsp;&nbsp;Condi&#231;&#245;es Gerais da Proposta:</div>
+
+  <!-- Box condições gerais — xCampo1 (com texto padrão pré-preenchido no sistema) -->
+  <div class="pv-condicoes">[%xCampo1Content%]</div>
+
+  <!-- Tabela de itens gerada pelo sistema -->
+  <div class="pv-carrinho">
+    [%carrinho|numLinha=Item|nome=Par&#226;metros|unidade=Unidade de Medida|obs=Metodologia|VinfAdProd=L.Q ** ou Faixa%]
+  </div>
+
+  <!-- Linha VALOR TOTAL — separada para não depender do tfoot do sistema -->
+  <table class="pv-total">
+    <tr>
+      <td class="pv-total-label">VALOR TOTAL</td>
+      <td class="pv-total-valor">[%valorTotal%]</td>
+    </tr>
+  </table>
+
+  <div class="pv-nota-tab">* <b>Ensaios Executados in loco:</b>&nbsp; Mon&#243;xido de Carbono (CO), Oxig&#234;nio (O<sub>2</sub>), Material Particulado,</div>
+  <div class="pv-nota-tab">** <b>LQ =</b> Limite de Quantifica&#231;&#227;o</div>
+
+  <!-- Seção 3 -->
+  <div class="pv-secao-titulo">3. Forma de Pagamento:</div>
+  <div class="pv-pgto">[%xCampo3Content%]</div>
+
+  <div class="pv-ref"><span class="pv-fge">*FGE 04-03 &#8211; Proposta Comercial &#8211; REV 00.</span><span class="pv-num-pag">P&#225;gina 1 de 4</span></div>
+
+  </div><!-- /pv-pagina 1 -->
+  <div class="pv-quebra"></div>
+
+  <!-- ==================================================================
+       PÁGINA 2
+  ================================================================== -->
+  <div class="pv-pagina">
+
+  <div class="pv-obs-titulo">4. Observa&#231;&#245;es:</div>
+
+  <div class="pv-obs-sub">4.1. Aprova&#231;&#227;o de Proposta</div>
+  <div class="pv-obs-p">
+    Solicitamos o preenchimento do formul&#225;rio que consta em anexo e o envio para o e&#8209;mail
+    contato@vitaleambiental.com.br
+  </div>
+  <div class="pv-obs-p">
+    O agendamento do servi&#231;o ser&#225; realizado posteriormente, de comum acordo entre as partes,
+    mediante o completo preenchimento da Autoriza&#231;&#227;o de Servi&#231;o.
+  </div>
+
+  <div class="pv-obs-sub">4.2. Termo de Confidencialidade</div>
+  <div class="pv-obs-p">
+    A Vitale Ambiental assume o compromisso de manter sigilo sobre todas as informa&#231;&#245;es
+    compartilhadas durante a negocia&#231;&#227;o, execu&#231;&#227;o ou ap&#243;s a conclus&#227;o de suas atividades,
+    n&#227;o as divulgando a terceiros sem pr&#233;via autoriza&#231;&#227;o do contratante.
+  </div>
+
+  <div class="pv-obs-sub">4.3. Integra&#231;&#227;o do T&#233;cnico</div>
+  <div class="pv-obs-p">
+    Dever&#225; ser informado, com anteced&#234;ncia m&#237;nima de 24 (vinte e quatro) horas, quem ser&#225; o
+    respons&#225;vel por acompanhar a realiza&#231;&#227;o da amostragem, bem como quais s&#227;o os documentos
+    e procedimentos necess&#225;rios para a entrada dos t&#233;cnicos da Vitale Ambiental nas
+    depend&#234;ncias do empreendimento.
+  </div>
+
+  <div class="pv-obs-sub">4.4. Condi&#231;&#245;es Necess&#225;rias para Amostragem</div>
+  <div class="pv-obs-p">
+    &#201; de responsabilidade do CONTRATANTE garantir que a amostragem seja realizada conforme
+    determina a Resolu&#231;&#227;o SEMA n&#186; 016/2014, Art. 10, assegurando que:
+  </div>
+  <ul class="pv-lista">
+    <li>As fontes emissoras de poluentes atmosf&#233;ricos contem com a infraestrutura necess&#225;ria para a amostragem;</li>
+    <li>Exista plataforma de acesso f&#225;cil e seguro ao ponto de amostragem, com guarda-corpo, local para ancoragem do cinto de seguran&#231;a e dimens&#227;o m&#237;nima de 1,50 m x 1,50 m;</li>
+    <li>Exista furo no duto/chamin&#233; com di&#226;metro de 10 mm;</li>
+    <li>A altura do furo na chamin&#233; esteja posicionada a 8 (oito) di&#226;metros internos a jusante e 2 (dois) di&#226;metros internos a montante de duas singularidades consecutivas (curva, contra&#231;&#227;o, expans&#227;o, chama vis&#237;vel, entrada ou desvios).</li>
+  </ul>
+  <div class="pv-obs-p">
+    Ser&#225; cobrada taxa de R$&#160;100,00 (cem reais) por t&#233;cnico, por hora parada, al&#233;m de custos de
+    deslocamento, caso as condi&#231;&#245;es necess&#225;rias para execu&#231;&#227;o da amostragem n&#227;o estejam de
+    acordo ou haja a&#231;&#227;o do cliente que impe&#231;a a execu&#231;&#227;o do servi&#231;o.
+  </div>
+
+  <div class="pv-obs-sub">4.5. Custos de Amostragem</div>
+  <div class="pv-obs-p">
+    Os valores de deslocamento, estadia, alimenta&#231;&#227;o dos t&#233;cnicos e impostos est&#227;o inclu&#237;dos
+    na proposta.
+  </div>
+  <div class="pv-obs-p">
+    Ser&#225; cobrada a taxa de boleto banc&#225;rio no valor de R$&#160;4,00 (quatro reais).
+  </div>
+
+  <div class="pv-ref"><span class="pv-fge">*FGE 04-03 &#8211; Proposta Comercial &#8211; REV 00.</span><span class="pv-num-pag">P&#225;gina 2 de 4</span></div>
+
+  </div><!-- /pv-pagina 2 -->
+  <div class="pv-quebra"></div>
+
+  <!-- ==================================================================
+       PÁGINA 3
+  ================================================================== -->
+  <div class="pv-pagina">
+
+  <div class="pv-obs-sub">4.6. Prazo para Entrega de Relat&#243;rio</div>
+  <div class="pv-obs-p">
+    O relat&#243;rio ser&#225; entregue em at&#233; 15 (quinze) dias corridos ap&#243;s a realiza&#231;&#227;o do
+    monitoramento em campo e o recebimento de todas as informa&#231;&#245;es necess&#225;rias por parte
+    do contratante.
+    O relat&#243;rio ser&#225; disponibilizado em formato eletr&#244;nico. Caso haja interesse em vers&#227;o
+    impressa, esta dever&#225; ser solicitada formalmente pelo e&#8209;mail contato@vitaleambiental.com.br.
+  </div>
+
+  <div class="pv-obs-sub">4.7. Validade da Proposta</div>
+  <div class="pv-obs-p">
+    A presente proposta tem validade de <b>30 (trinta) dias</b>, contados a partir da data
+    de seu recebimento, estando sujeita a altera&#231;&#245;es ap&#243;s o vencimento desse prazo.
+  </div>
+  <div class="pv-obs-p">
+    Estamos &#224; disposi&#231;&#227;o para quaisquer esclarecimentos que se fizerem necess&#225;rios.
+  </div>
+
+  <div class="pv-data">[%dtVenda%]</div>
+
+  <div class="pv-assinatura">
+    <div class="pv-assinatura-linha"></div>
+    Let&#237;cia Cecilia Todeschini<br>
+    Respons&#225;vel legal pela Vitale Assessoria Ambiental LTDA<br>
+    CREA 75773
+  </div>
+
+  <div class="pv-ref"><span class="pv-fge">*FGE 04-03 &#8211; Proposta Comercial &#8211; REV 00.</span><span class="pv-num-pag">P&#225;gina 3 de 4</span></div>
+
+  </div><!-- /pv-pagina 3 -->
+  <div class="pv-quebra"></div>
+
+  <!-- ==================================================================
+       PÁGINA 4 — ANEXO
+  ================================================================== -->
+  <div class="pv-pagina">
+
+  <div class="pv-anexo-titulo">ANEXO &#8211; AUTORIZA&#199;&#195;O DE SERVI&#199;O</div>
+
+  <!-- Dados do cliente repetidos no ANEXO -->
+  <div class="pv-box">
+    <div class="pv-row"><b>Proposta Comercial n&#186;:</b> [%codigo%]</div>
+  </div>
+  <div class="pv-box">
+    <div class="pv-row"><b>Empresa:</b> [%contatoNome%]</div>
+    <div class="pv-row"><b>CNPJ:</b> [%contatoCPFCNPJ%]</div>
+    <div class="pv-row"><b>Endere&#231;o:</b> [%contatoEndereco%]</div>
+    <div class="pv-row"><b>Respons&#225;vel para Contato:</b> [%contatoResponsavel%]</div>
+    <div class="pv-row"><b>Telefone:</b> [%primeiroFone%]</div>
+    <div class="pv-row"><b>E-mail:</b> [%primeiroEmail%]</div>
+  </div>
+
+  <div class="pv-aceite">
+    Aceitamos a presente proposta de servi&#231;os com as condi&#231;&#245;es acima especificadas,<br>
+    dando o aceite na forma que segue preenchimento abaixo.
+  </div>
+
+  <!-- Tabela de autorização -->
+  <table class="pv-form">
+    <tr>
+      <td colspan="2" class="pv-vazio"><b>Respons&#225;vel por Acompanhar o Monitoramento:</b></td>
+    </tr>
+    <tr>
+      <td style="width:50%;"><b>Telefone:</b></td>
+      <td><b>E-mail:</b></td>
+    </tr>
+    <tr>
+      <td><b>RG:</b></td>
+      <td><b>CPF:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>E-mail:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Email para envio de Relat&#243;rio:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Email para envio de Faturamento:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="pv-alto"><b>Observa&#231;&#245;es:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="pv-vazio"></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Respons&#225;vel pela autoriza&#231;&#227;o:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Data da Aprova&#231;&#227;o:</b></td>
+    </tr>
+    <tr>
+      <td colspan="2" class="pv-vazio"></td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Assinatura:</b></td>
+    </tr>
+  </table>
+
+  <div class="pv-nota-boleto">* Nota: O boleto banc&#225;rio ser&#225; emitido junto a nota fiscal.</div>
+
+  <div class="pv-envio">
+    Ap&#243;s preenchido e assinado enviar para:<br><br>
+    <a href="mailto:contato@vitaleambiental.com.br">contato@vitaleambiental.com.br</a>
+  </div>
+
+  <div class="pv-ref"><span class="pv-fge">*FGE 04-03 &#8211; Proposta Comercial &#8211; REV 00.</span><span class="pv-num-pag">P&#225;gina 4 de 4</span></div>
+
+  </div><!-- /pv-pagina 4 -->
+
+</div><!-- /pv-wrap -->
+</div><!-- /proposta-vitale -->
